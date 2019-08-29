@@ -6,7 +6,7 @@
 
 ## 举个栗子
 
-![](/Users/macbookairmimashimima/Documents/数据解析/数据分析图片/数据解析/动态选项列表.gif)
+![](https://raw.githubusercontent.com/0xfeedface1993/DynamicOptionList/master/images/动态选项列表.gif)
 
 突然有一天外星人到访地区，我们成立了宇宙居委会，要对地球上所有高等智慧生物做登记，这时候要开发一款App来采集这些生物的信息，采集的信息如下：
 
@@ -186,7 +186,7 @@
 
 我们可以用多叉树来理解这个数据，无论问题还是选项都是可以作为节点。首先json数据是个数组，顶层自然就是整个json，数组里面每个元素都是节点，第二层这样就有两个节点，以此类推，得到如下的多叉树结构。
 
-![](/Users/macbookairmimashimima/Documents/数据解析/数据分析图片/数据解析/数据解析/default3p.png)
+![](https://raw.githubusercontent.com/0xfeedface1993/DynamicOptionList/master/images/数据解析/default3p.png)
 
 ### 每一个问题只能选一个选项，选项下包含的问题是必须显示的
 
@@ -194,11 +194,11 @@
 
 首先，json顶层选项包含两个问题，**选项的问题是必须显示的**，所以激活两个节点：
 
-![](/Users/macbookairmimashimima/Documents/数据解析/数据分析图片/数据解析/beta.png)
+![](https://raw.githubusercontent.com/0xfeedface1993/DynamicOptionList/master/images/beta.png)
 
 先看第一个问题，生命形式，它有两个选项，**只能选一个选项**，默认我们选中第一项，所以激活人类节点。人类是个选项，因此性别和飞行驾照是必须显示的，默认选中各自的第一个选项。此时到达树的末端，返回最近的上层问题，也就是第二层，下一个问题是住址，住址有两个选项，**只能选一个选项**，默认选中第一项赛博坦星球，此时所有选中选项和问题都被遍历了：
 
-![](/Users/macbookairmimashimima/Documents/数据解析/数据分析图片/数据解析/数据解析/x3p.png)
+![](https://raw.githubusercontent.com/0xfeedface1993/DynamicOptionList/master/images/数据解析/x3p.png)
 
 ### Bingo！！！
 
@@ -218,7 +218,7 @@ x - 住址（赛博坦星球）
 
 到了最激动人心的时候，用户切换为外星人选项，这时候这个选项的激活路径要重新生成。使用上面的方法，遍历一遍下层节点，得到如下激活路径。
 
-![](/Users/macbookairmimashimima/Documents/数据解析/数据分析图片/数据解析/数据解析/x2p.png)
+![](https://raw.githubusercontent.com/0xfeedface1993/DynamicOptionList/master/images/数据解析/x2p.png)
 
 整理一遍，也就是新的 **2** 条激活路径：
 
@@ -272,7 +272,7 @@ struct Question: Codable {
 
 好的，下面开始解析, 这里借用数学上的映射概念，我们按**从左至右、从上至下**顺序寻找到如下问题列表：
 
-![](/Users/macbookairmimashimima/Documents/数据解析/数据分析图片/数据解析/数据解析/reflect2p.png)
+![](https://raw.githubusercontent.com/0xfeedface1993/DynamicOptionList/master/images/数据解析/reflect2p.png)
 
 
 对应的代码如下，返回的是上述图片左侧的问题列表：
@@ -316,7 +316,7 @@ func lagcyConvertTree2FlatGroup(tree: inout [Question]) -> [Question] {
 
 测试结果：
 
-![](/Users/macbookairmimashimima/Documents/数据解析/数据分析图片/数据解析/数据解析/flat2p.png)
+![](https://raw.githubusercontent.com/0xfeedface1993/DynamicOptionList/master/images/数据解析/flat2p.png)
 
 ### 测试结果分析
 
@@ -330,7 +330,7 @@ func lagcyConvertTree2FlatGroup(tree: inout [Question]) -> [Question] {
 
 实现方法依然是基于相同的**从左至右、从上至下**遍历顺序，使用数学的映射概念，我们UI显示一个问题列表，那么数据必须是一维的一个数组，这样才能一一对应，虽然可以使用遍历分叉树的方法，但是最差情况下，假设分叉树有n层、m条路径，那么复杂度就是O(O(n*m)), 十分耗费性能并且很可能导致UI卡顿，因此我们只在数据更新时遍历一次一次获取映射关系即可。
 
-![](/Users/macbookairmimashimima/Documents/数据解析/数据分析图片/数据解析/数据解析/reflect2p.png)
+![](https://raw.githubusercontent.com/0xfeedface1993/DynamicOptionList/master/images/数据解析/reflect2p.png)
 
 对应的实现代码如下，核心就是递归遍历。
 
@@ -371,7 +371,7 @@ func positionOfOptionInActivePathLagcy(activeID: String, tree: [Question]) -> (q
 
 测试结果：
 
-![](/Users/macbookairmimashimima/Documents/数据解析/数据分析图片/数据解析/数据解析/position2px.png)
+![](https://raw.githubusercontent.com/0xfeedface1993/DynamicOptionList/master/images/数据解析/position2px.png)
 
 ### 测试结果分析
 
@@ -412,13 +412,13 @@ func active(optionID: String, tree: inout [Question]) -> Bool {
 
 测试结果：
 
-![](/Users/macbookairmimashimima/Documents/数据解析/数据分析图片/数据解析/数据解析/switch3px.png)
+![](https://raw.githubusercontent.com/0xfeedface1993/DynamicOptionList/master/images/数据解析/switch3px.png)
 
 ### 测试结果分析
 
 地球之前是没有选中，我们使用`active(optionID:tree:)`方法选中对应的地球选项后，就能得到国家、省份的路径就出现了。数据和树的激活路径一致！
 
-![](/Users/macbookairmimashimima/Documents/数据解析/数据分析图片/数据解析/数据解析/3p.png)
+![](https://raw.githubusercontent.com/0xfeedface1993/DynamicOptionList/master/images/数据解析/3p.png)
 
 
 ### 视图增删处理
@@ -433,16 +433,16 @@ func active(optionID: String, tree: inout [Question]) -> Bool {
 我们可以分析出以下几种情况：
 
 **新增在内部**  
-![](/Users/macbookairmimashimima/Documents/数据解析/数据分析图片/数据解析/move1.png)
+![](https://raw.githubusercontent.com/0xfeedface1993/DynamicOptionList/master/images/move1.png)
 
 **新增在末尾**  
-![](/Users/macbookairmimashimima/Documents/数据解析/数据分析图片/数据解析/move2.png)
+![](https://raw.githubusercontent.com/0xfeedface1993/DynamicOptionList/master/images/move2.png)
 
 **从原列表删除**  
-![](/Users/macbookairmimashimima/Documents/数据解析/数据分析图片/数据解析/move3.png)
+![](https://raw.githubusercontent.com/0xfeedface1993/DynamicOptionList/master/images/move3.png)
 
 **相同长度，原列表有删除项，新列表有新增项**  
-![](/Users/macbookairmimashimima/Documents/数据解析/数据分析图片/数据解析/move4.png)
+![](https://raw.githubusercontent.com/0xfeedface1993/DynamicOptionList/master/images/move4.png)
 
 现在立即做代码实现会让人头大，非常的绕。所以要有一个清晰的思路才可以写代码，现在我们来理一下。
 
@@ -522,7 +522,7 @@ for question in newQuestions {
 
 根据上面的数据我们就可以对原视图做增删保留的操作，具体逻辑如下：
 
-![程序流程图](/Users/macbookairmimashimima/Documents/数据解析/数据分析图片/数据解析/pro.png)
+![程序流程图](https://raw.githubusercontent.com/0xfeedface1993/DynamicOptionList/master/images/pro.png)
 
 实现代码， 可以理解`stackView`为列表视图，`Row`为问题视图：
 
@@ -618,7 +618,7 @@ public func updateStackView(newQuestions: [Question]) {
 当然，还有一些比如按钮、文字、点击事件、大小位置等处理代码，但是这里不作讨论。
 完成相关的编码后，我们可以得到如下运行结果：
 
-![效果gif](/Users/macbookairmimashimima/Documents/数据解析/数据分析图片/数据解析/动态选项列表.gif)
+![效果gif](https://raw.githubusercontent.com/0xfeedface1993/DynamicOptionList/master/images/动态选项列表.gif)
 
 ## 总结
 
