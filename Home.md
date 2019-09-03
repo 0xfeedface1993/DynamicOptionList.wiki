@@ -491,7 +491,7 @@ for rowid in originRowIDs {
 ```
 var deletesIds = [String]()
 for rowid in originRowIDs {
-	var isFoundInRemianIDs = false
+    var isFoundInRemianIDs = false
     for remiandid in remaindIds {
         if remiandid == rowid {
             isFoundInRemianIDs = true
@@ -512,7 +512,7 @@ for rowid in originRowIDs {
 ```
 var newRowIds = [String]()
 for question in newQuestions {
-	var isFoundInRemianIDs = false
+    var isFoundInRemianIDs = false
     for remiandid in remaindIds {
         if question.id == rowid {
         	isFoundInRemianIDs = true
