@@ -322,22 +322,22 @@ func lagcyConvertTree2FlatGroup(tree: inout [Question]) -> [Question] {
 
 ### 测试结果分析
 
-可以看到原始数据提取出的问题数组`group`和我们根据分叉树分析的结果一致。同时我们又实现了对原数据也就是分茶树的维护，证明了可修改分叉树的激活路径，也就是对应用户的点击切换事件。
+可以看到原始数据提取出的问题数组`group`和我们根据多叉树分析的结果一致。同时我们又实现了对原数据也就是分茶树的维护，证明了可修改多叉树的激活路径，也就是对应用户的点击切换事件。
 
-### 维护分叉树
+### 维护多叉树
 
-数据回写其实就是上面说的维护分叉树，一切以`data`为准，保存数据唯一性并且在切换激活路径的时候之前选中的下级分支选项选中状态能得到保存。
+数据回写其实就是上面说的维护多叉树，一切以`data`为准，保存数据唯一性并且在切换激活路径的时候之前选中的下级分支选项选中状态能得到保存。
 
-**想要修改分叉树的数据，就得实现实现一维数组到分叉树的映射关系。**
+**想要修改多叉树的数据，就得实现实现一维数组到多叉树的映射关系。**
 
-实现方法依然是基于相同的**从左至右、从上至下**遍历顺序，使用数学的映射概念，我们UI显示一个问题列表，那么数据必须是一维的一个数组，这样才能一一对应，虽然可以使用遍历分叉树的方法，但是最差情况下，假设分叉树有n层、m条路径，那么复杂度就是O(O(n*m)), 十分耗费性能并且很可能导致UI卡顿，因此我们只在数据更新时遍历一次一次获取映射关系即可。
+实现方法依然是基于相同的**从左至右、从上至下**遍历顺序，使用数学的映射概念，我们UI显示一个问题列表，那么数据必须是一维的一个数组，这样才能一一对应，虽然可以使用遍历多叉树的方法，但是最差情况下，假设多叉树有n层、m条路径，那么复杂度就是O(O(n*m)), 十分耗费性能并且很可能导致UI卡顿，因此我们只在数据更新时遍历一次一次获取映射关系即可。
 
 ![](https://raw.githubusercontent.com/0xfeedface1993/DynamicOptionList/master/images/reflect2p.png)
 
 对应的实现代码如下，核心就是递归遍历。
 
 ```
-/// 遍历分叉树所有激活路径，找到选中的选项节点，返回它在一维问题数组和选项数组中的位置（即映射）
+/// 遍历多叉树所有激活路径，找到选中的选项节点，返回它在一维问题数组和选项数组中的位置（即映射）
 ///
 /// - Parameters:
 ///   - activeID: 选项id
@@ -382,8 +382,8 @@ func positionOfOptionInActivePathLagcy(activeID: String, tree: [Question]) -> (q
 那么同理，我们绕过激活匹配（`activeOptionID`不判断），就可以实现反向映射，找到选中选项和它属于的问题，将问题的`activeOptionID`赋值，不需要处理上层的数据。
 
 ```
-/// 更换问题的激活选项，并将修改原分叉树
-/// 使用此方法后，原分叉树数据变化，但是想要视图上体现需要
+/// 更换问题的激活选项，并将修改原多叉树
+/// 使用此方法后，原多叉树数据变化，但是想要视图上体现需要
 /// 调用positionOfOptionInActivePathLagcy生成新的一维问题数组
 ///
 /// - Parameters:
@@ -478,8 +478,8 @@ for rowid in originRowIDs {
 	for question in newQuestions {
 		if question.id == rowid {
 			remaindIds.append(question.id)
-          break
-       }
+          	break
+       	}  
 	}
 }
 ```
@@ -491,13 +491,17 @@ for rowid in originRowIDs {
 ```
 var deletesIds = [String]()
 for rowid in originRowIDs {
+	var isFoundInRemianIDs = false
     for remiandid in remaindIds {
         if remiandid == rowid {
+            isFoundInRemianIDs = true
             break
         }
     }
     
-    deletesIds.append(rowid)
+    if !isFoundInRemianIDs {
+    	deletesIds.append(rowid)
+    }
 }
 ```
 
@@ -508,13 +512,17 @@ for rowid in originRowIDs {
 ```
 var newRowIds = [String]()
 for question in newQuestions {
+	var isFoundInRemianIDs = false
     for remiandid in remaindIds {
         if question.id == rowid {
-           break
+        	isFoundInRemianIDs = true
+            break
         }
     }
     
-	newRowIds.append(question.id)
+    if !isFoundInRemianIDs {
+    	newRowIds.append(question.id)
+    }
 }
 ```
 
